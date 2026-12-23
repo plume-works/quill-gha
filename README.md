@@ -40,9 +40,9 @@ record in
    ```
 
    Set no `concurrency` in this file: the called workflow has its own group.
-   GitHub hands an environment secret to a called job only when the caller passes
-   it by name. Do not use `secrets: inherit`: it passes every secret of the
-   repository.
+   Pass the three secrets by name: a called job gets an empty environment secret
+   when the caller does not pass it. Do not use `secrets: inherit`, which passes
+   every secret of the repository.
 
 2. Create the environment `plume-works-review` with three secrets:
    - `CLAUDE_CODE_OAUTH_TOKEN`: the Claude Code token that the review runs on
