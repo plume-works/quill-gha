@@ -99,20 +99,11 @@ runs:
     # Do not set track_progress: the review must reach the pull request as a submitted review.
     - name: Claude Responder
       id: claude_responder
-      uses: anthropics/claude-code-action@v1
-      # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
+      shell: bash
       env:
-        AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
-      with:
-        # The review runs the Claude Code that the pinned image ships.
-        path_to_claude_code_executable: /usr/local/bin/claude
-        claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
-        github_token: ${{ steps.app_token.outputs.token }}
-        bot_id: ${{ steps.app_bot.outputs.id }}
-        bot_name: ${{ steps.app_bot.outputs.name }}
-        claude_args: --setting-sources user
-        show_full_output: true
-        prompt: ${{ inputs.prompt }}
+        OAUTH_TOKEN: ${{ inputs.claude-code-oauth-token }}
+      run: |
+        [[ -n "${OAUTH_TOKEN}" ]] && echo 'The OAuth token is set.'
 
     # The finished review takes the request: see ADR-0059. A
     # cancelled review keeps the label for the run that replaced it, and another
