@@ -16,7 +16,7 @@ permissions:
 jobs:
   gate:
     name: Review gate tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -27,7 +27,7 @@ jobs:
 
   pytest:
     name: Report and permission probe tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
