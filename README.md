@@ -33,9 +33,11 @@ record in
          issues: write
          actions: read
        uses: plume-works/quill-gha/.github/workflows/ai-review.yml@<commit> # main
+       secrets: inherit
    ```
 
    Set no `concurrency` in this file: the called workflow has its own group.
+   Without `secrets: inherit`, the review job gets empty environment secrets.
 
 2. Create the environment `plume-works-review` with three secrets:
    - `CLAUDE_CODE_OAUTH_TOKEN`: the Claude Code token that the review runs on
