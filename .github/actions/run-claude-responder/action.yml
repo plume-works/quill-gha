@@ -47,7 +47,7 @@ runs:
       shell: bash
       env:
         # renovate: datasource=github-releases depName=astral-sh/uv
-        UV_VERSION: '0.13.9'
+        UV_VERSION: '0.14.0'
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         mise install "uv@${UV_VERSION}"
