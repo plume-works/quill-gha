@@ -1,0 +1,69 @@
+# quill-gha
+
+The AI pull request review of plume-works as a reusable GitHub Actions workflow.
+Claude Code reviews a pull request with the `agentdev:pr-review` skill of
+[agent-devcontainer](https://github.com/plume-works/agent-devcontainer) and posts
+the review as `plume-works-quill[bot]`.
+
+The workflow serves plume-works repositories only: the owner, the App, and the
+environment name are hard-coded. An `ADR-NNNN` in a comment names a decision
+record in
+[agent-devcontainer](https://github.com/plume-works/agent-devcontainer/tree/main/docs/knowledge/data/adr).
+
+## Call the workflow
+
+1. Add `.github/workflows/ai-responder.yml`. The file name and the job name
+   `review` are fixed: the `pr-request-ai-review` skill looks up the runs of
+   `ai-responder.yml`, and the checks take the job's name as their prefix.
+
+   ```yaml
+   name: AI Responder
+
+   on:
+     pull_request_review:
+       types: [submitted, dismissed, edited]
+     pull_request:
+       types: [opened, reopened, ready_for_review, synchronize, labeled, unlabeled]
+
+   jobs:
+     review:
+       permissions:
+         contents: read
+         pull-requests: write
+         issues: write
+         actions: read
+       uses: plume-works/quill-gha/.github/workflows/ai-review.yml@<commit> # main
+   ```
+
+   Set no `concurrency` in this file: the called workflow has its own group.
+
+2. Create the environment `plume-works-review` with three secrets:
+   - `CLAUDE_CODE_OAUTH_TOKEN`: the Claude Code token that the review runs on
+   - `QUILL_APP_CLIENT_ID`: the client ID of the Quill App
+   - `QUILL_APP_PRIVATE_KEY`: the private key of the Quill App
+
+3. Install the Quill App (`plume-works-quill`) on the repository.
+
+4. Create the labels `request-ai-review` and `block-ai-reviews`.
+
+5. Require the check `review / ai-review-present` in the ruleset of `main`.
+
+## Labels
+
+- `request-ai-review` requests a review of the current head. The review removes
+  the label when it finishes.
+- `block-ai-reviews` stops new reviews while it is on the pull request. It does
+  not lift the required check.
+
+## Pins
+
+The review runs in `ghcr.io/plume-works/core`, pinned by digest, with the
+agent-devcontainer catalog at `AGENTDEV_COMMIT`. Renovate moves both pins and the
+uv version. `tests/test_permission_probes.py` replays the commands that the review
+may and may not run against the pinned image and catalog. To run it locally, set
+`QUILL_PROBE_CATALOG` to a clone of agent-devcontainer at `AGENTDEV_COMMIT`:
+
+```bash
+bun test
+QUILL_PROBE_CATALOG=<clone> uvx pytest tests
+```

@@ -1,0 +1,41 @@
+{
+  "allowManagedHooksOnly": true,
+  "allowManagedPermissionRulesOnly": true,
+  "autoMemoryEnabled": false,
+  "disableArtifact": true,
+  "disableAutoMode": "disable",
+  "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
+  "disableWorkflows": true,
+  "env": {
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_UPDATES": "1"
+  },
+  "includeGitInstructions": false,
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Edit(./.tmp/**)",
+      "Glob",
+      "Read",
+      "Skill",
+      "TodoWrite",
+      "ToolSearch",
+      "Bash(mkdir -p .tmp)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run view *)",
+      "Bash(/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-review/agent-code/post-review)",
+      "Bash(/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-review/agent-code/post-review *)",
+      "Bash(/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-gen-description/agent-code/review-git-changes)",
+      "Bash(/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-gen-description/agent-code/review-git-changes *)"
+    ],
+    "defaultMode": "dontAsk",
+    "deny": ["Bash(sed *)", "Bash(gh pr checks *--watch*)"],
+    "disableBypassPermissionsMode": "disable"
+  }
+}

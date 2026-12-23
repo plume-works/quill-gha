@@ -1,0 +1,198 @@
+name: Run Claude responder
+description: Install uv, the agentdev catalog of AGENTDEV_COMMIT, and the managed settings, then run the review.
+
+inputs:
+  artifact-name:
+    description: Name for the responder execution artifact.
+    required: true
+  claude-code-oauth-token:
+    description: OAuth token for the Claude Code action.
+    required: true
+  app-client-id:
+    description: Client ID of the GitHub App the responder posts as.
+    required: true
+  app-private-key:
+    description: Private key of the GitHub App the responder posts as.
+    required: true
+  prompt:
+    description: Prompt for the Claude responder.
+    required: true
+  remove-request-label:
+    description: >-
+      'true' when the pull request carries request-ai-review, which this review
+      takes by removing it as the App.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    # Do not use GITHUB_TOKEN as an alternative token: see ADR-0066.
+    - name: Require the App secrets
+      shell: bash
+      env:
+        APP_CLIENT_ID: ${{ inputs.app-client-id }}
+        APP_PRIVATE_KEY: ${{ inputs.app-private-key }}
+      run: |
+        missing=()
+        [[ -n "${APP_CLIENT_ID}" ]] || missing+=('QUILL_APP_CLIENT_ID (input app-client-id)')
+        [[ -n "${APP_PRIVATE_KEY}" ]] || missing+=('QUILL_APP_PRIVATE_KEY (input app-private-key)')
+        for name in "${missing[@]}"; do
+          echo "::error::The App secret ${name} is empty."
+        done
+        [[ ${#missing[@]} -eq 0 ]]
+
+    # The catalog's skills run their scripts through `uv run --script`.
+    - name: Install uv
+      shell: bash
+      env:
+        # renovate: datasource=github-releases depName=astral-sh/uv
+        UV_VERSION: '0.13.9'
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        mise install "uv@${UV_VERSION}"
+        mise bin-paths "uv@${UV_VERSION}" >>"${GITHUB_PATH}"
+
+    # The review runs the catalog that the workflow pins, never the checkout's: see ADR-0123.
+    - name: Install the pinned catalog
+      shell: bash
+      run: |
+        catalog="${RUNNER_TEMP}/agentdev-catalog"
+        git init --quiet "${catalog}"
+        git -C "${catalog}" fetch --quiet --depth 1 \
+          https://github.com/plume-works/agent-devcontainer.git "${AGENTDEV_COMMIT}"
+        git -C "${catalog}" checkout --quiet --detach FETCH_HEAD
+        claude plugin marketplace add "${catalog}"
+        claude plugin install agentdev@agent-devcontainer --scope user
+
+    # The review's only rule source: see ADR-0123.
+    - name: Install the review's managed settings
+      shell: bash
+      run: install -D -m 0644 "${GITHUB_ACTION_PATH}/managed-settings.json" /etc/claude-code/managed-settings.json
+
+    # Minted after the catalog install so its environment never holds it.
+    # Only these permission inputs bound the token, not the job's permissions.
+    - name: Create GitHub App token
+      id: app_token
+      uses: actions/create-github-app-token@v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: read
+        permission-pull-requests: write
+        permission-issues: write
+        permission-actions: read
+
+    - name: Resolve the App's bot user
+      id: app_bot
+      shell: bash
+      env:
+        APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
+        GH_TOKEN: ${{ steps.app_token.outputs.token }}
+      run: |
+        id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+        {
+          echo "id=${id}"
+          echo "name=${APP_SLUG}[bot]"
+        } >>"$GITHUB_OUTPUT"
+
+    # Do not set track_progress: the review must reach the pull request as a submitted review.
+    - name: Claude Responder
+      id: claude_responder
+      uses: anthropics/claude-code-action@v1
+      # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
+      env:
+        AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
+      with:
+        # The review runs the Claude Code that the pinned image ships.
+        path_to_claude_code_executable: /usr/local/bin/claude
+        claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
+        github_token: ${{ steps.app_token.outputs.token }}
+        bot_id: ${{ steps.app_bot.outputs.id }}
+        bot_name: ${{ steps.app_bot.outputs.name }}
+        claude_args: --setting-sources user
+        show_full_output: true
+        prompt: ${{ inputs.prompt }}
+
+    # The finished review takes the request: see ADR-0059. A
+    # cancelled review keeps the label for the run that replaced it, and another
+    # run may already have taken it, so a missing label is not an error.
+    - name: Take the review request label
+      if: |
+        !cancelled() &&
+        inputs.remove-request-label == 'true' &&
+        contains(fromJSON('["success", "failure"]'), steps.claude_responder.outcome)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        if ! output=$(gh api -X DELETE \
+          "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels/request-ai-review" 2>&1); then
+          if [[ "${output}" != *"HTTP 404"* ]]; then
+            echo "${output}" >&2
+            exit 1
+          fi
+          echo 'Another run already took request-ai-review.'
+        fi
+
+    # Every session transcript, subagents included, plus a report built from them.
+    - name: Collect run artifacts
+      id: run_artifacts
+      if: always()
+      shell: bash
+      env:
+        EXECUTION_FILE: ${{ steps.claude_responder.outputs.execution_file }}
+      run: |
+        dir="${RUNNER_TEMP}/claude-run"
+        projects="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/projects"
+        mkdir -p "${dir}"
+        if [[ -n "${EXECUTION_FILE}" && -f "${EXECUTION_FILE}" ]]; then
+          cp "${EXECUTION_FILE}" "${dir}/execution.json"
+        else
+          echo '::notice::The responder wrote no execution file.'
+        fi
+        if [[ -d "${projects}" ]]; then
+          cp -r "${projects}" "${dir}/transcripts"
+          python3 -I "${GITHUB_ACTION_PATH}/../../../scripts/review-run-report.py" \
+            --transcripts "${dir}/transcripts" --output "${dir}/review-run-report.md" ||
+            echo '::warning::The review run report could not be built.'
+        else
+          echo "::notice::No Claude transcripts under ${projects}."
+        fi
+        echo "dir=${dir}" >>"${GITHUB_OUTPUT}"
+
+    - name: Attach run artifacts
+      if: always() && steps.run_artifacts.outputs.dir != ''
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.run_artifacts.outputs.dir }}
+        if-no-files-found: warn
+        retention-days: 7
+
+    - name: Fail on Claude usage limit
+      if: always() && steps.claude_responder.outputs.execution_file != ''
+      shell: bash
+      env:
+        EXECUTION_FILE: ${{ steps.claude_responder.outputs.execution_file }}
+      run: |
+        if jq --exit-status '
+          any(
+            .[]?
+            | select(
+                .type? == "assistant"
+                and .message.type? == "message"
+                and .message.role? == "assistant"
+              )
+            | .message.content[]?
+            | select(
+                .type? == "text"
+                and (.text? | contains("You'\''ve hit your org'\''s monthly spend limit"))
+              );
+            true
+          )
+        ' "$EXECUTION_FILE" >/dev/null; then
+          echo "::error::Claude hit the organization's monthly spend limit."
+          exit 1
+        fi

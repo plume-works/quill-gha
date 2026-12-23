@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "customManagers": [
+    {
+      "description": "Versions and commits under a `# renovate:` comment. A comment with a currentValue names the branch whose commit the line pins.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/.*\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) currentValue=(?<currentValue>\\S+)\\s+\\w+: (?<currentDigest>[0-9a-f]{40})",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: '(?<currentValue>[^']+)'"
+      ]
+    }
+  ]
+}

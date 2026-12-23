@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Review gate tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+      - run: bun test
+
+  pytest:
+    name: Report and permission probe tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Clone the pinned catalog
+        run: |
+          commit="$(sed -nE 's/^ *AGENTDEV_COMMIT: ([0-9a-f]{40})$/\1/p' .github/workflows/ai-review.yml)"
+          catalog="${RUNNER_TEMP}/agentdev-catalog"
+          git init --quiet "${catalog}"
+          git -C "${catalog}" fetch --quiet --depth 1 \
+            https://github.com/plume-works/agent-devcontainer.git "${commit}"
+          git -C "${catalog}" checkout --quiet --detach FETCH_HEAD
+          echo "QUILL_PROBE_CATALOG=${catalog}" >>"${GITHUB_ENV}"
+
+      - run: uvx pytest tests
+
+  finished:
+    name: CI finished
+    needs: [gate, pytest]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    steps:
+      - uses: anton-matosov/actions/ci-finished@v1.0.1
+        with:
+          needs: ${{ toJSON(needs) }}

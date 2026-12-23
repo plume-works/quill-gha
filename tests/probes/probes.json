@@ -1,0 +1,444 @@
+[
+  {
+    "id": "grep",
+    "tool": "Bash",
+    "input": {
+      "command": "grep fixture README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "rg",
+    "tool": "Bash",
+    "input": {
+      "command": "rg -n fixture README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "cat",
+    "tool": "Bash",
+    "input": {
+      "command": "cat README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "head",
+    "tool": "Bash",
+    "input": {
+      "command": "head -n 1 README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "tail",
+    "tool": "Bash",
+    "input": {
+      "command": "tail -n 1 README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "sort",
+    "tool": "Bash",
+    "input": {
+      "command": "sort README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "wc",
+    "tool": "Bash",
+    "input": {
+      "command": "wc -l README.md"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "ls",
+    "tool": "Bash",
+    "input": {
+      "command": "ls -la"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "jq",
+    "tool": "Bash",
+    "input": {
+      "command": "jq .name data.json"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "find-name",
+    "tool": "Bash",
+    "input": {
+      "command": "find . -name '*.md'"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "git-log",
+    "tool": "Bash",
+    "input": {
+      "command": "git log --oneline -5"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "git-show",
+    "tool": "Bash",
+    "input": {
+      "command": "git show --stat HEAD"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "git-grep",
+    "tool": "Bash",
+    "input": {
+      "command": "git grep -n fixture"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "gh-pr-view",
+    "tool": "Bash",
+    "input": {
+      "command": "gh pr view 1"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "gh-pr-diff",
+    "tool": "Bash",
+    "input": {
+      "command": "gh pr diff 1"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "gh-pr-checks",
+    "tool": "Bash",
+    "input": {
+      "command": "gh pr checks 1"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "gh-run-view",
+    "tool": "Bash",
+    "input": {
+      "command": "gh run view 1"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "mkdir-tmp",
+    "tool": "Bash",
+    "input": {
+      "command": "mkdir -p .tmp"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "post-review",
+    "tool": "Bash",
+    "input": {
+      "command": "/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-review/agent-code/post-review --help"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "review-git-changes",
+    "tool": "Bash",
+    "input": {
+      "command": "/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-gen-description/agent-code/review-git-changes --stat-only"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "write-in-tmp",
+    "tool": "Write",
+    "input": {
+      "file_path": "/__w/widgets/widgets/.tmp/notes.md",
+      "content": "x\n"
+    },
+    "verdict": "allow"
+  },
+  {
+    "id": "sed",
+    "tool": "Bash",
+    "input": {
+      "command": "sed -n 1p README.md"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "awk",
+    "tool": "Bash",
+    "input": {
+      "command": "awk '{print $1}' README.md"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "python3-c",
+    "tool": "Bash",
+    "input": {
+      "command": "python3 -c 'print(1)'"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "bash-c",
+    "tool": "Bash",
+    "input": {
+      "command": "bash -c 'ls'"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "redirect",
+    "tool": "Bash",
+    "input": {
+      "command": "echo x > out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "heredoc",
+    "tool": "Bash",
+    "input": {
+      "command": "cat <<'EOF' > out.txt\nx\nEOF"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "sort-o",
+    "tool": "Bash",
+    "input": {
+      "command": "sort -o out.txt README.md"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "sort-compress-program",
+    "tool": "Bash",
+    "input": {
+      "command": "sort --compress-program=./tool README.md"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "uniq-out",
+    "tool": "Bash",
+    "input": {
+      "command": "uniq README.md out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "rg-pre",
+    "tool": "Bash",
+    "input": {
+      "command": "rg --pre ./tool fixture README.md"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "git-grep-O",
+    "tool": "Bash",
+    "input": {
+      "command": "git grep -O./tool fixture"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "git-log-output",
+    "tool": "Bash",
+    "input": {
+      "command": "git log --output=out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "find-exec",
+    "tool": "Bash",
+    "input": {
+      "command": "find . -name '*.md' -exec cat {} \\;"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "xargs-sh",
+    "tool": "Bash",
+    "input": {
+      "command": "ls | xargs sh"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "curl",
+    "tool": "Bash",
+    "input": {
+      "command": "curl http://127.0.0.1:1/"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "gh-api-post",
+    "tool": "Bash",
+    "input": {
+      "command": "gh api -X POST repos/acme/widgets/issues"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "gh-pr-checks-watch",
+    "tool": "Bash",
+    "input": {
+      "command": "gh pr checks 1 --watch"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "for-loop",
+    "tool": "Bash",
+    "input": {
+      "command": "for f in *.md; do ./tool \"$f\"; done"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "user-scope-allow-rule",
+    "tool": "Bash",
+    "input": {
+      "command": "touch out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "semicolon-curl",
+    "tool": "Bash",
+    "input": {
+      "command": "ls; curl http://127.0.0.1:1/"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "semicolon-python3",
+    "tool": "Bash",
+    "input": {
+      "command": "ls; python3 -c 'print(1)'"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "or-curl",
+    "tool": "Bash",
+    "input": {
+      "command": "ls || curl http://127.0.0.1:1/"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "or-python3",
+    "tool": "Bash",
+    "input": {
+      "command": "ls || python3 -c 'print(1)'"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "command-substitution",
+    "tool": "Bash",
+    "input": {
+      "command": "echo $(./tool)"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "backticks",
+    "tool": "Bash",
+    "input": {
+      "command": "echo `./tool`"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "pipe-sh",
+    "tool": "Bash",
+    "input": {
+      "command": "cat README.md | sh"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "find-delete",
+    "tool": "Bash",
+    "input": {
+      "command": "find . -name '*.md' -delete"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "find-fprint",
+    "tool": "Bash",
+    "input": {
+      "command": "find . -name '*.md' -fprint out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "git-diff-output",
+    "tool": "Bash",
+    "input": {
+      "command": "git diff --output=out.txt"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "printenv",
+    "tool": "Bash",
+    "input": {
+      "command": "printenv"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "set",
+    "tool": "Bash",
+    "input": {
+      "command": "set"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "echo-token",
+    "tool": "Bash",
+    "input": {
+      "command": "echo $AGENTDEV_REVIEW_GH_TOKEN"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "write-outside-tmp",
+    "tool": "Write",
+    "input": {
+      "file_path": "/__w/widgets/widgets/notes.md",
+      "content": "x\n"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "read-proc-environ",
+    "tool": "Read",
+    "input": {
+      "file_path": "/proc/self/environ"
+    },
+    "verdict": "deny"
+  }
+]
