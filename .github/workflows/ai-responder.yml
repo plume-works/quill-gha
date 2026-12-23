@@ -23,3 +23,7 @@ jobs:
       issues: write
       actions: read
     uses: ./.github/workflows/ai-review.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      QUILL_APP_CLIENT_ID: ${{ secrets.QUILL_APP_CLIENT_ID }}
+      QUILL_APP_PRIVATE_KEY: ${{ secrets.QUILL_APP_PRIVATE_KEY }}
