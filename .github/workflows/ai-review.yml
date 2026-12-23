@@ -1,7 +1,15 @@
 name: AI Review
 
 on:
+  # The values come from the caller's plume-works-review environment.
   workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      QUILL_APP_CLIENT_ID:
+        required: true
+      QUILL_APP_PRIVATE_KEY:
+        required: true
 
 # pull_request runs for one PR share a group and a push cancels the unfinished
 # review of an older head. Other label changes get their own group, so they

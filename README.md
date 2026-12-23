@@ -33,11 +33,16 @@ record in
          issues: write
          actions: read
        uses: plume-works/quill-gha/.github/workflows/ai-review.yml@<commit> # main
-       secrets: inherit
+       secrets:
+         CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+         QUILL_APP_CLIENT_ID: ${{ secrets.QUILL_APP_CLIENT_ID }}
+         QUILL_APP_PRIVATE_KEY: ${{ secrets.QUILL_APP_PRIVATE_KEY }}
    ```
 
    Set no `concurrency` in this file: the called workflow has its own group.
-   Without `secrets: inherit`, the review job gets empty environment secrets.
+   GitHub hands an environment secret to a called job only when the caller passes
+   it by name. Do not use `secrets: inherit`: it passes every secret of the
+   repository.
 
 2. Create the environment `plume-works-review` with three secrets:
    - `CLAUDE_CODE_OAUTH_TOKEN`: the Claude Code token that the review runs on
