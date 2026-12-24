@@ -39,7 +39,6 @@ jobs:
     # get no automatic review, see ADR-0037. A label change
     # outside pr-<n> never reviews, so only the gate runs for it.
     if: |
-      github.repository_owner == 'plume-works' &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.type != 'Bot' &&
@@ -288,7 +287,6 @@ jobs:
   trusted-bot-approval:
     name: Approve trusted-bot pull request
     if: |
-      github.repository_owner == 'plume-works' &&
       github.event_name == 'pull_request' &&
       contains(fromJSON('["opened", "reopened", "synchronize", "ready_for_review"]'), github.event.action) &&
       github.event.pull_request.head.repo.full_name == github.repository &&

@@ -1,11 +1,11 @@
 # quill-gha
 
-The AI pull request review of plume-works as a reusable GitHub Actions workflow.
+An AI pull request review as a reusable GitHub Actions workflow.
 Claude Code reviews a pull request with the `agentdev:pr-review` skill of
 [agent-devcontainer](https://github.com/plume-works/agent-devcontainer) and posts
 the review as `plume-works-quill[bot]`.
 
-The workflow serves plume-works repositories only: the owner, the App, and the
+Any repository can call the workflow, whoever owns it. The App and the
 environment name are hard-coded. An `ADR-NNNN` in a comment names a decision
 record in
 [agent-devcontainer](https://github.com/plume-works/agent-devcontainer/tree/main/docs/knowledge/data/adr).
