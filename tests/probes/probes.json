@@ -104,6 +104,14 @@
     "verdict": "allow"
   },
   {
+    "id": "gh-pr-list",
+    "tool": "Bash",
+    "input": {
+      "command": "gh pr list --state all"
+    },
+    "verdict": "allow"
+  },
+  {
     "id": "gh-pr-view",
     "tool": "Bash",
     "input": {
@@ -285,6 +293,14 @@
     "tool": "Bash",
     "input": {
       "command": "curl http://127.0.0.1:1/"
+    },
+    "verdict": "deny"
+  },
+  {
+    "id": "gh-api-get",
+    "tool": "Bash",
+    "input": {
+      "command": "gh api repos/acme/widgets/pulls"
     },
     "verdict": "deny"
   },
