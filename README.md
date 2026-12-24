@@ -64,6 +64,14 @@ record in
 - `block-ai-reviews` stops new reviews while it is on the pull request. It does
   not lift the required check.
 
+## Earlier reviews
+
+When a review starts, it dismisses the earlier approvals of the Quill App on the
+pull request, so a required approval waits for the new review. An earlier change
+request stays. Where the ruleset requires an approval, it blocks the merge until
+the App approves. An earlier change request or comment-only review still
+satisfies the required check. Reviews by people stay as they are.
+
 ## Pins
 
 The review runs in `ghcr.io/plume-works/core`, pinned by digest, with the
