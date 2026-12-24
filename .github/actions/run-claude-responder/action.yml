@@ -96,9 +96,9 @@ runs:
           echo "name=${APP_SLUG}[bot]"
         } >>"$GITHUB_OUTPUT"
 
-    # A verdict on older work must not count while this review runs or if it fails.
-    # GitHub cannot dismiss a COMMENTED review.
-    - name: Dismiss the App's earlier reviews
+    # An approval of older work must not count while this review runs or if it fails.
+    # A change request stays: it blocks the merge until the App approves.
+    - name: Dismiss the App's earlier approvals
       shell: bash
       env:
         BOT_NAME: ${{ steps.app_bot.outputs.name }}
@@ -109,7 +109,7 @@ runs:
         ids=$(gh api --paginate "${reviews}?per_page=100" --jq '
           .[]
           | select(.user.login == env.BOT_NAME)
-          | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")
+          | select(.state == "APPROVED")
           | .id')
         for id in ${ids}; do
           gh api -X PUT "${reviews}/${id}/dismissals" \

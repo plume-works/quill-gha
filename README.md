@@ -66,12 +66,11 @@ record in
 
 ## Earlier reviews
 
-When a review starts, it dismisses the earlier approvals and change requests of
-the Quill App on the pull request. The required check and the required approval
-then wait for the new review. If the new review fails, the pull request has no
-verdict until another review finishes. Reviews by people stay as they are.
-GitHub cannot dismiss a comment-only review, so an earlier one still satisfies
-the required check.
+When a review starts, it dismisses the earlier approvals of the Quill App on the
+pull request, so a required approval waits for the new review. An earlier change
+request stays and blocks the merge until the App approves. An earlier change
+request or comment-only review still satisfies the required check. Reviews by
+people stay as they are.
 
 ## Pins
 
