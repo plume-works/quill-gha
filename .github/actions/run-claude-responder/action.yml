@@ -96,6 +96,27 @@ runs:
           echo "name=${APP_SLUG}[bot]"
         } >>"$GITHUB_OUTPUT"
 
+    # A verdict on older work must not count while this review runs or if it fails.
+    # GitHub cannot dismiss a COMMENTED review.
+    - name: Dismiss the App's earlier reviews
+      shell: bash
+      env:
+        BOT_NAME: ${{ steps.app_bot.outputs.name }}
+        GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        reviews="repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews"
+        ids=$(gh api --paginate "${reviews}?per_page=100" --jq '
+          .[]
+          | select(.user.login == env.BOT_NAME)
+          | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")
+          | .id')
+        for id in ${ids}; do
+          gh api -X PUT "${reviews}/${id}/dismissals" \
+            -f event=DISMISS -f message='Dismissed: a new AI review started.' --silent
+          echo "Dismissed review ${id}."
+        done
+
     # Do not set track_progress: the review must reach the pull request as a submitted review.
     - name: Claude Responder
       id: claude_responder

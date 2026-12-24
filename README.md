@@ -64,6 +64,15 @@ record in
 - `block-ai-reviews` stops new reviews while it is on the pull request. It does
   not lift the required check.
 
+## Earlier reviews
+
+When a review starts, it dismisses the earlier approvals and change requests of
+the Quill App on the pull request. The required check and the required approval
+then wait for the new review. If the new review fails, the pull request has no
+verdict until another review finishes. Reviews by people stay as they are.
+GitHub cannot dismiss a comment-only review, so an earlier one still satisfies
+the required check.
+
 ## Pins
 
 The review runs in `ghcr.io/plume-works/core`, pinned by digest, with the
