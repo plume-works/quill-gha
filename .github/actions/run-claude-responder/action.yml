@@ -97,7 +97,7 @@ runs:
         } >>"$GITHUB_OUTPUT"
 
     # An approval of older work must not count while this review runs or if it fails.
-    # A change request stays: it blocks the merge until the App approves.
+    # A change request stays until the App approves.
     - name: Dismiss the App's earlier approvals
       shell: bash
       env:

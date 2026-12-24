@@ -68,9 +68,9 @@ record in
 
 When a review starts, it dismisses the earlier approvals of the Quill App on the
 pull request, so a required approval waits for the new review. An earlier change
-request stays and blocks the merge until the App approves. An earlier change
-request or comment-only review still satisfies the required check. Reviews by
-people stay as they are.
+request stays. Where the ruleset requires an approval, it blocks the merge until
+the App approves. An earlier change request or comment-only review still
+satisfies the required check. Reviews by people stay as they are.
 
 ## Pins
 
