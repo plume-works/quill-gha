@@ -211,7 +211,7 @@ jobs:
     environment: plume-works-review
     env:
       # renovate: datasource=git-refs depName=https://github.com/plume-works/agent-devcontainer currentValue=main
-      AGENTDEV_COMMIT: 3ef13c0b7cc68f6d8035bda8351c06c683561497
+      AGENTDEV_COMMIT: e71ed94ed9eb5c57780f2d17d54c11a2d0413f44
       # The runner's user owns the checkout, and git refuses it to root.
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: safe.directory
