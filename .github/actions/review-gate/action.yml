@@ -1,15 +1,15 @@
 name: AI review gate
-description: Give the path of the module that holds the decisions of the AI review gate.
+description: Give the path of the module that holds the github-script steps of the AI review.
 
 outputs:
   module:
-    description: Absolute path of review-gate.js, for a github-script step to require
+    description: Absolute path of review-steps.js, for a github-script step to require
     value: ${{ steps.locate.outputs.module }}
 
 runs:
   using: composite
   steps:
-    - name: Locate the gate module
+    - name: Locate the steps module
       id: locate
       shell: bash
-      run: echo "module=${GITHUB_ACTION_PATH}/review-gate.js" >>"${GITHUB_OUTPUT}"
+      run: echo "module=${GITHUB_ACTION_PATH}/review-steps.js" >>"${GITHUB_OUTPUT}"

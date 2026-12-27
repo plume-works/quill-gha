@@ -1,5 +1,5 @@
-// This module holds the decisions of the AI review gate. The github-script steps of
-// ai-responder.yml and of this action read GitHub and call these functions.
+// This module holds the decisions of the AI review gate. review-steps.js and the
+// ai-review-status action read GitHub and call these functions.
 
 const REVIEWER_LOGIN = 'plume-works-quill[bot]';
 const ACCEPTED_REVIEW_STATES = new Set(['approved', 'changes_requested', 'commented']);
