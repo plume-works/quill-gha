@@ -67,12 +67,15 @@ record in
 ## Pull requests by bots
 
 A pull request by a bot gets no automatic review. The workflow approves a pull
-request by a trusted bot (`TRUSTED_BOT_ACTORS`) while all its commits and pushes
-are the bot's own, and withdraws that approval when someone else pushes to the
-branch. Add `request-ai-review` to get a normal review, for example after a person
-adds a commit. The workflow never approves over a requested or finished AI review.
-`ai-review-present` does not require a review on a trusted bot's pull request, so
-only a required approval in the ruleset holds the merge.
+request by a trusted bot (`TRUSTED_BOT_ACTORS`) while all its pushes and commits
+are the bot's own and every commit has a verified signature. Otherwise it
+withdraws that approval.
+
+Add `request-ai-review` to get a normal review, for example after a person adds a
+commit. A push by a bot neither starts nor cancels a review. The workflow never
+approves over a requested or finished AI review. `ai-review-present` does not
+require a review on a trusted bot's pull request, so only a required approval in
+the ruleset holds the merge.
 
 ## Earlier reviews
 

@@ -159,8 +159,8 @@ describe('a trusted-bot approval never overrides an AI review', () => {
     expect(plan([], { reviewRequested: true })).toEqual({ dismiss: [], approve: false });
   });
 
-  test('foreign commits withdraw only the trusted-bot approval', () => {
+  test.each([false, true])('foreign commits withdraw only the trusted-bot approval, review requested: %p', (reviewRequested) => {
     const reviews = [standIn, review(2, 'APPROVED', 'Looks good.'), review(3, 'APPROVED', '', 'dev')];
-    expect(plan(reviews, { failure: 'commit 1: author is dev' })).toEqual({ dismiss: [1], approve: false });
+    expect(plan(reviews, { failure: 'commit 1: author is dev', reviewRequested })).toEqual({ dismiss: [1], approve: false });
   });
 });
