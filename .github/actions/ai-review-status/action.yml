@@ -13,7 +13,7 @@ inputs:
   trusted-bot-actors:
     description: >-
       Comma-separated bot logins whose pull requests need no AI review.
-      Trust-list policy: see ADR-0037.
+      Trust-list policy: see ADR-0129.
     required: false
     default: ''
 

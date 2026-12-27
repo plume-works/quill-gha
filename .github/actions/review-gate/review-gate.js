@@ -3,6 +3,8 @@
 
 const REVIEWER_LOGIN = 'plume-works-quill[bot]';
 const ACCEPTED_REVIEW_STATES = new Set(['approved', 'changes_requested', 'commented']);
+// Starts the body of a trusted-bot approval, which tells it from an AI review.
+const STAND_IN_PREFIX = 'AI review skipped:';
 const PUSH_ACTIVITIES = ['branch_creation', 'push', 'force_push'];
 
 const parseTrustedBots = (list) =>
@@ -112,6 +114,33 @@ function botApprovalFailure(login, activities, commits) {
   return '';
 }
 
+/**
+ * Return `{ dismiss, approve, reason }` for the trusted-bot approval. `failure` is the result of
+ * botApprovalFailure. An AI review, or a request for one, takes precedence over the approval.
+ */
+function botApprovalPlan({ failure, reviews, reviewRequested }) {
+  const own = reviews.filter(
+    (review) =>
+      review.user?.login === REVIEWER_LOGIN &&
+      ACCEPTED_REVIEW_STATES.has(review.state?.toLowerCase()),
+  );
+  const isStandIn = (review) => Boolean(review.body?.startsWith(STAND_IN_PREFIX));
+  const standIns = own.filter((review) => review.state === 'APPROVED' && isStandIn(review));
+  if (failure) {
+    return { dismiss: standIns, approve: false, reason: failure };
+  }
+  if (reviewRequested) {
+    return { dismiss: [], approve: false, reason: 'an AI review is requested' };
+  }
+  if (own.some((review) => !isStandIn(review))) {
+    return { dismiss: [], approve: false, reason: 'the AI reviewer already reviewed it' };
+  }
+  if (standIns.length > 0) {
+    return { dismiss: [], approve: false, reason: 'it is already approved' };
+  }
+  return { dismiss: [], approve: true, reason: '' };
+}
+
 module.exports = {
   REVIEWER_LOGIN,
   reviewAcceptance,
@@ -120,4 +149,6 @@ module.exports = {
   wantsReview,
   isTrustedBot,
   botApprovalFailure,
+  STAND_IN_PREFIX,
+  botApprovalPlan,
 };

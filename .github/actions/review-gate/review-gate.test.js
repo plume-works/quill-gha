@@ -7,6 +7,8 @@ const {
   wantsReview,
   isTrustedBot,
   botApprovalFailure,
+  STAND_IN_PREFIX,
+  botApprovalPlan,
 } = require('./review-gate.js');
 
 const BOT = 'acme-bot[bot]';
@@ -130,5 +132,35 @@ describe('trusted-bot pull requests are approved without an AI review', () => {
   test('a reused branch starts clean at its latest creation', () => {
     const activities = [activity('push'), activity('branch_creation'), activity('push', 'dev')];
     expect(botApprovalFailure(BOT, activities, [commit('1')])).toBe('');
+  });
+});
+
+describe('a trusted-bot approval never overrides an AI review', () => {
+  const review = (id, state, body = '', login = REVIEWER_LOGIN) => ({ id, state, body, user: { login } });
+  const standIn = review(1, 'APPROVED', `${STAND_IN_PREFIX} trusted bot.`);
+  const plan = (reviews, facts = {}) => {
+    const { dismiss, approve } = botApprovalPlan({ failure: '', reviews, reviewRequested: false, ...facts });
+    return { dismiss: dismiss.map(({ id }) => id), approve };
+  };
+
+  test.each([
+    ['no review', true, []],
+    ['review by a person', true, [review(2, 'CHANGES_REQUESTED', '', 'dev')]],
+    ['dismissed AI review', true, [review(2, 'DISMISSED')]],
+    ['standing trusted-bot approval', false, [standIn]],
+    ['AI approval', false, [review(2, 'APPROVED')]],
+    ['AI change request', false, [review(2, 'CHANGES_REQUESTED')]],
+    ['AI comment', false, [review(2, 'COMMENTED')]],
+  ])('bot-only commits with %s: approve %p', (_, approve, reviews) => {
+    expect(plan(reviews)).toEqual({ dismiss: [], approve });
+  });
+
+  test('a requested AI review holds back the approval', () => {
+    expect(plan([], { reviewRequested: true })).toEqual({ dismiss: [], approve: false });
+  });
+
+  test.each([false, true])('foreign commits withdraw only the trusted-bot approval, review requested: %p', (reviewRequested) => {
+    const reviews = [standIn, review(2, 'APPROVED', 'Looks good.'), review(3, 'APPROVED', '', 'dev')];
+    expect(plan(reviews, { failure: 'commit 1: author is dev', reviewRequested })).toEqual({ dismiss: [1], approve: false });
   });
 });

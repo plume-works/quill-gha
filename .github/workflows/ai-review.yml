@@ -11,9 +11,9 @@ on:
       QUILL_APP_PRIVATE_KEY:
         required: true
 
-# pull_request runs for one PR share a group and a push cancels the unfinished
-# review of an older head. Other label changes get their own group, so they
-# never replace a queued review.
+# A person's pull_request runs for one PR share a group and a push cancels the unfinished
+# review of an older head. Other label changes and a bot's runs, which cannot start a
+# review, get their own groups, so they never cancel or replace one.
 concurrency:
   group: >-
     ${{ github.workflow }}-${{
@@ -22,6 +22,8 @@ concurrency:
         !(github.event.action == 'labeled' && github.event.label.name == 'request-ai-review') &&
         !(github.event.action == 'unlabeled' && github.event.label.name == 'block-ai-reviews') &&
         format('label-{0}', github.run_id)) ||
+      (github.event_name == 'pull_request' && github.event.sender.type == 'Bot' &&
+        format('bot-{0}', github.event.pull_request.number)) ||
       (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) ||
       format('review-{0}-{1}', github.event.pull_request.number, github.event.review.id)
     }}
@@ -35,13 +37,15 @@ env:
 jobs:
   preflight:
     name: AI responder preflight
-    # Only a pull_request event can start a review. Bot-authored pull requests
-    # get no automatic review, see ADR-0037. A label change
-    # outside pr-<n> never reviews, so only the gate runs for it.
+    # Only a pull_request event can start a review. On a bot's pull request, it must be a
+    # person's event while request-ai-review is on. A label change outside pr-<n> never
+    # reviews, so only the gate runs for it.
     if: |
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.type != 'Bot' &&
+      (github.event.pull_request.user.type != 'Bot' ||
+        (contains(github.event.pull_request.labels.*.name, 'request-ai-review') &&
+          github.event.sender.type != 'Bot')) &&
       (!contains(fromJSON('["labeled", "unlabeled"]'), github.event.action) ||
         (github.event.action == 'labeled' && github.event.label.name == 'request-ai-review') ||
         (github.event.action == 'unlabeled' && github.event.label.name == 'block-ai-reviews'))
@@ -352,7 +356,7 @@ jobs:
           APP_TOKEN: ${{ steps.app_token.outputs.token }}
         with:
           script: |
-            const { botApprovalFailure } = require(process.env.GATE_MODULE);
+            const { botApprovalFailure, botApprovalPlan, STAND_IN_PREFIX } = require(process.env.GATE_MODULE);
             const { payload } = context;
             const login = payload.pull_request.user.login;
             const app = getOctokit(process.env.APP_TOKEN);
@@ -362,14 +366,6 @@ jobs:
               repo: context.repo.repo,
               pull_number: payload.pull_request.number,
             };
-            const reviews = await github.paginate(github.rest.pulls.listReviews, {
-              ...pullRequest,
-              per_page: 100,
-            });
-            const ownApprovals = reviews.filter(
-              (review) => review.user?.login === 'plume-works-quill[bot]' && review.state === 'APPROVED',
-            );
-
             // The list starts with the newest activity. The pagination stops at the latest branch creation.
             const activities = await github.paginate(
               github.rest.repos.listActivities,
@@ -392,26 +388,33 @@ jobs:
               per_page: 100,
             });
             const failure = botApprovalFailure(login, activities, commits);
-            if (failure) {
-              for (const review of ownApprovals) {
-                await app.rest.pulls.dismissReview({
-                  ...pullRequest,
-                  review_id: review.id,
-                  message: `Trusted-bot approval withdrawn: ${failure}.`,
-                });
-              }
-              core.notice(`Not approving the pull request by ${login}: ${failure}.`);
-              return;
+            // Read the labels live and before the reviews: a review posts before its label goes,
+            // so this order always sees one of the two.
+            const { data: current } = await github.rest.pulls.get(pullRequest);
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              ...pullRequest,
+              per_page: 100,
+            });
+            const { dismiss, approve, reason } = botApprovalPlan({
+              failure,
+              reviews,
+              reviewRequested: current.labels.some((label) => label.name === 'request-ai-review'),
+            });
+            for (const review of dismiss) {
+              await app.rest.pulls.dismissReview({
+                ...pullRequest,
+                review_id: review.id,
+                message: `Trusted-bot approval withdrawn: ${reason}.`,
+              });
             }
-
-            if (ownApprovals.length > 0) {
-              core.info('plume-works-quill[bot] already approved this pull request.');
+            if (!approve) {
+              core.notice(`Not approving the pull request by ${login}: ${reason}.`);
               return;
             }
 
             await app.rest.pulls.createReview({
               ...pullRequest,
               event: 'APPROVE',
-              body: `AI review skipped: this pull request is authored by ${login}, a trusted bot. Approving on its behalf.`,
+              body: `${STAND_IN_PREFIX} this pull request is authored by ${login}, a trusted bot. Approving on its behalf.`,
             });
             core.info(`Approved pull request #${pullRequest.pull_number} authored by ${login}.`);
