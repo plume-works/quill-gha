@@ -144,14 +144,14 @@ describe('a trusted-bot approval never overrides an AI review', () => {
   };
 
   test.each([
-    ['no review', [], true],
-    ['review by a person', [review(2, 'CHANGES_REQUESTED', '', 'dev')], true],
-    ['dismissed AI review', [review(2, 'DISMISSED')], true],
-    ['standing trusted-bot approval', [standIn], false],
-    ['AI approval', [review(2, 'APPROVED')], false],
-    ['AI change request', [review(2, 'CHANGES_REQUESTED')], false],
-    ['AI comment', [review(2, 'COMMENTED')], false],
-  ])('bot-only commits with %s: approve %p', (_, reviews, approve) => {
+    ['no review', true, []],
+    ['review by a person', true, [review(2, 'CHANGES_REQUESTED', '', 'dev')]],
+    ['dismissed AI review', true, [review(2, 'DISMISSED')]],
+    ['standing trusted-bot approval', false, [standIn]],
+    ['AI approval', false, [review(2, 'APPROVED')]],
+    ['AI change request', false, [review(2, 'CHANGES_REQUESTED')]],
+    ['AI comment', false, [review(2, 'COMMENTED')]],
+  ])('bot-only commits with %s: approve %p', (_, approve, reviews) => {
     expect(plan(reviews)).toEqual({ dismiss: [], approve });
   });
 

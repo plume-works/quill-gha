@@ -77,6 +77,9 @@ approves over a requested or finished AI review. `ai-review-present` does not
 require a review on a trusted bot's pull request, so only a required approval in
 the ruleset holds the merge.
 
+If you remove the label before a review ran, the trusted-bot approval comes with
+the bot's next push, or when you re-run the job `Approve trusted-bot pull request`.
+
 ## Earlier reviews
 
 When a review starts, it dismisses the earlier approvals of the Quill App on the
