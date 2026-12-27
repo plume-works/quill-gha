@@ -7,6 +7,8 @@ const {
   wantsReview,
   isTrustedBot,
   botApprovalFailure,
+  STAND_IN_PREFIX,
+  botApprovalPlan,
 } = require('./review-gate.js');
 
 const BOT = 'acme-bot[bot]';
@@ -130,5 +132,35 @@ describe('trusted-bot pull requests are approved without an AI review', () => {
   test('a reused branch starts clean at its latest creation', () => {
     const activities = [activity('push'), activity('branch_creation'), activity('push', 'dev')];
     expect(botApprovalFailure(BOT, activities, [commit('1')])).toBe('');
+  });
+});
+
+describe('a trusted-bot approval never overrides an AI review', () => {
+  const review = (id, state, body = '', login = REVIEWER_LOGIN) => ({ id, state, body, user: { login } });
+  const standIn = review(1, 'APPROVED', `${STAND_IN_PREFIX} trusted bot.`);
+  const plan = (reviews, facts = {}) => {
+    const { dismiss, approve } = botApprovalPlan({ failure: '', reviews, reviewRequested: false, ...facts });
+    return { dismiss: dismiss.map(({ id }) => id), approve };
+  };
+
+  test.each([
+    ['no review', [], true],
+    ['review by a person', [review(2, 'CHANGES_REQUESTED', '', 'dev')], true],
+    ['dismissed AI review', [review(2, 'DISMISSED')], true],
+    ['standing trusted-bot approval', [standIn], false],
+    ['AI approval', [review(2, 'APPROVED')], false],
+    ['AI change request', [review(2, 'CHANGES_REQUESTED')], false],
+    ['AI comment', [review(2, 'COMMENTED')], false],
+  ])('bot-only commits with %s: approve %p', (_, reviews, approve) => {
+    expect(plan(reviews)).toEqual({ dismiss: [], approve });
+  });
+
+  test('a requested AI review holds back the approval', () => {
+    expect(plan([], { reviewRequested: true })).toEqual({ dismiss: [], approve: false });
+  });
+
+  test('foreign commits withdraw only the trusted-bot approval', () => {
+    const reviews = [standIn, review(2, 'APPROVED', 'Looks good.'), review(3, 'APPROVED', '', 'dev')];
+    expect(plan(reviews, { failure: 'commit 1: author is dev' })).toEqual({ dismiss: [1], approve: false });
   });
 });

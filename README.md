@@ -64,6 +64,16 @@ record in
 - `block-ai-reviews` stops new reviews while it is on the pull request. It does
   not lift the required check.
 
+## Pull requests by bots
+
+A pull request by a bot gets no automatic review. The workflow approves a pull
+request by a trusted bot (`TRUSTED_BOT_ACTORS`) while all its commits and pushes
+are the bot's own, and withdraws that approval when someone else pushes to the
+branch. Add `request-ai-review` to get a normal review, for example after a person
+adds a commit. The workflow never approves over a requested or finished AI review.
+`ai-review-present` does not require a review on a trusted bot's pull request, so
+only a required approval in the ruleset holds the merge.
+
 ## Earlier reviews
 
 When a review starts, it dismisses the earlier approvals of the Quill App on the
