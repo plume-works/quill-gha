@@ -30,10 +30,13 @@ function fakeCore() {
 /** A `github` whose list endpoints return pages, read as octokit's paginate reads them. */
 function fakeGithub(pages, { get, permission } = {}) {
   const reads = [];
+  const parameters = {};
   const endpoint = (name) => Object.assign(() => {}, { endpointName: name });
   return {
     reads,
-    paginate: async ({ endpointName }, _parameters, map = (response) => response.data) => {
+    parameters,
+    paginate: async ({ endpointName }, requested, map = (response) => response.data) => {
+      parameters[endpointName] = requested;
       const items = [];
       let stopped = false;
       for (const data of pages[endpointName] ?? []) {
@@ -51,7 +54,8 @@ function fakeGithub(pages, { get, permission } = {}) {
       pulls: {
         listCommits: endpoint('commits'),
         listReviews: endpoint('reviews'),
-        get: async () => {
+        get: async (requested) => {
+          parameters.get = requested;
           reads.push('get');
           return { data: get };
         },
@@ -179,7 +183,7 @@ describe('approveTrustedBot', () => {
       app: { rest: { pulls: { dismissReview: record('dismiss'), createReview: record('create') } } },
       context: { repo, payload: { pull_request: { number: 7, user: { login: BOT }, head: { ref: 'topic' } } } },
     });
-    return { calls, core, reads: github.reads };
+    return { calls, core, reads: github.reads, parameters: github.parameters };
   };
 
   test("the bot's own commits are approved with a body that marks the approval", async () => {
@@ -206,6 +210,17 @@ describe('approveTrustedBot', () => {
 
   test('a live request label holds back the approval', async () => {
     expect((await run({ labels: ['request-ai-review'] })).calls).toEqual([]);
+  });
+
+  test('the reads cover only the pull request and its branch, newest push first', async () => {
+    const { parameters } = await run();
+    const pull = { ...repo, pull_number: 7 };
+    expect(parameters).toMatchObject({
+      activities: { ...repo, ref: 'refs/heads/topic', direction: 'desc' },
+      commits: pull,
+      get: pull,
+      reviews: pull,
+    });
   });
 
   test('the labels are read before the reviews', async () => {
