@@ -74,7 +74,7 @@ runs:
     # Only these permission inputs bound the token, not the job's permissions.
     - name: Create GitHub App token
       id: app_token
-      uses: actions/create-github-app-token@v3.5.0
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
       with:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
@@ -120,7 +120,7 @@ runs:
     # Do not set track_progress: the review must reach the pull request as a submitted review.
     - name: Claude Responder
       id: claude_responder
-      uses: anthropics/claude-code-action@v1
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
       # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
       env:
         AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
@@ -185,7 +185,7 @@ runs:
 
     - name: Attach run artifacts
       if: always() && steps.run_artifacts.outputs.dir != ''
-      uses: actions/upload-artifact@v7.0.2
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact-name }}
         path: ${{ steps.run_artifacts.outputs.dir }}
