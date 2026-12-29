@@ -73,7 +73,7 @@ jobs:
 
       - name: Determine checkout ref
         id: checkout_ref
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STEPS_MODULE: ${{ steps.gate.outputs.module }}
         with:
@@ -90,7 +90,7 @@ jobs:
 
       - name: Authorize the triggering actor
         if: steps.checkout_ref.outputs.isFork != 'true'
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STEPS_MODULE: ${{ steps.gate.outputs.module }}
         with:
@@ -100,7 +100,7 @@ jobs:
       - name: Determine agent prompts
         id: agent_prompts
         if: steps.checkout_ref.outputs.isFork != 'true'
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STEPS_MODULE: ${{ steps.gate.outputs.module }}
           PR_NUMBER: ${{ steps.checkout_ref.outputs.prNumber }}
@@ -148,7 +148,7 @@ jobs:
       GIT_CONFIG_VALUE_0: '*'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Fork PRs skip before checkout (preflight's is_fork); allowed PRs
           # check out the immutable head SHA, not a branch ref.
@@ -237,7 +237,7 @@ jobs:
 
       - name: Decide whether to approve
         id: eligible
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STEPS_MODULE: ${{ steps.gate.outputs.module }}
         with:
@@ -266,7 +266,7 @@ jobs:
       - name: Create GitHub App token
         id: app_token
         if: steps.eligible.outputs.approve == 'true'
-        uses: actions/create-github-app-token@v3.5.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.QUILL_APP_CLIENT_ID }}
           private-key: ${{ secrets.QUILL_APP_PRIVATE_KEY }}
@@ -274,7 +274,7 @@ jobs:
 
       - name: Approve on behalf of the trusted bot
         if: steps.eligible.outputs.approve == 'true'
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STEPS_MODULE: ${{ steps.gate.outputs.module }}
           APP_TOKEN: ${{ steps.app_token.outputs.token }}

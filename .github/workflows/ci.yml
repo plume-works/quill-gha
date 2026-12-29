@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun test
 
   pytest:
@@ -30,10 +30,10 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Clone the pinned catalog
         run: |
@@ -55,6 +55,6 @@ jobs:
     permissions: {}
     timeout-minutes: 10
     steps:
-      - uses: anton-matosov/actions/ci-finished@v1.0.1
+      - uses: anton-matosov/actions/ci-finished@10da9b45004d2939ebbe1d98cb8bb71d28071768 # v1.0.1
         with:
           needs: ${{ toJSON(needs) }}
