@@ -120,7 +120,7 @@ runs:
     # Do not set track_progress: the review must reach the pull request as a submitted review.
     - name: Claude Responder
       id: claude_responder
-      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
       # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
       env:
         AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
