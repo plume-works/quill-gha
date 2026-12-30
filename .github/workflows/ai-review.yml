@@ -131,7 +131,7 @@ jobs:
       needs.preflight.outputs.wants_review == 'true'
     runs-on: ${{ vars.AMD_ONLY == '1' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     container:
-      image: ghcr.io/plume-works/core:edge@sha256:900d95516e578c9597a1cab667b126a98e93cafc3539a1ab44d9a4ed7a4b9431
+      image: ghcr.io/plume-works/core:edge@sha256:c3debfc21dab9224e898e6ea363851f3d0aaeb2a6208b56f2d0561db7f0dd3dc
     permissions:
       contents: read
       pull-requests: write # For PR reviews and inline comments
